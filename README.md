@@ -489,7 +489,7 @@ Different Traffic Distribution
 Distribution Shift
 ```
 
-The project monitors this change using **Population Stability Index (PSI)**.
+The project monitors this change using the **Population Stability Index (PSI)** together with the **two-sample Kolmogorov-Smirnov (KS) test**.
 
 The current detector compares:
 
@@ -499,7 +499,9 @@ Reference Window
 Recent Window
 ```
 
-and monitors variables including:
+Windows are counted in **flows** (one logged row per flow). The reference window is the first 1,000 live flows and the current window is the latest 100. Controlled-demo rows are excluded, and at least 1,100 live flows are required before the detector runs.
+
+The monitored variables are:
 
 ```text
 packets
@@ -532,6 +534,14 @@ Reference Distribution
           │
           ▼
     Drift Severity
+```
+
+### Three-level decision rule
+
+```text
+SIGNIFICANT_DRIFT : PSI >= 0.25 AND KS p-value < 0.05
+MODERATE_DRIFT    : PSI >= 0.10 OR  KS p-value < 0.05
+NO_DRIFT          : otherwise
 ```
 
 ### Important distinction
@@ -571,6 +581,8 @@ Promotion Gate
 ```
 
 The candidate model is evaluated before it can replace the production model.
+
+Promotion rules (`src/models/promote.py`): the challenger is promoted only if its F1 on the fixed hold-out improves by at least 0.0001, its recall drops by no more than 0.001, and its false-positive rate rises by no more than 0.0005. The previous model is backed up before it is replaced, and every decision is written to `models/promotion_log.json`.
 
 ### If the candidate passes
 
@@ -657,7 +669,7 @@ The dashboard provides visibility into:
 Start the dashboard using:
 
 ```bash
-streamlit run dashboard.py
+streamlit run src/dashboard/app.py
 ```
 
 ---
@@ -709,42 +721,28 @@ This provides a safer way to demonstrate the detection pipeline in an academic e
 
 ```text
 nids-drift-mlops/
-│
 ├── data/
 │   ├── raw/
 │   └── processed/
-│
-├── models/
-│   └── nids_random_forest.joblib
-│
-├── logs/
+├── models/            (generated, not tracked in Git)
+│   ├── nids_random_forest.joblib
+│   ├── nids_random_forest_candidate.joblib
+│   ├── candidate_metrics.json
+│   └── promotion_log.json
+├── logs/              (generated)
 │   ├── nids_predictions.csv
 │   ├── drift_detection.csv
 │   └── pipeline_log.json
-│
 ├── src/
-│   ├── data/
-│   │   ├── loader.py
-│   │   └── preprocessor.py
-│   │
-│   ├── models/
-│   │   └── train.py
-│   │
-│   ├── live/
-│   │   ├── flow_builder.py
-│   │   ├── predictor.py
-│   │   └── nids.py
-│   │
-│   ├── drift/
-│   │   ├── detector.py
-│   │   └── monitor.py
-│   │
-│   ├── pipeline/
-│   │   └── run.py
-│   │
-│   └── dashboard/
-│
-├── dashboard.py
+│   ├── data/          loader.py, preprocessor.py
+│   ├── models/        common.py, train.py, retrain.py, promote.py
+│   ├── live/          flow_builder.py, predictor.py, nids.py
+│   ├── drift/         detector.py, monitor.py
+│   ├── pipeline/      run.py
+│   └── dashboard/     app.py
+├── experiments/       compare_models.py, drift_*.py, results/
+├── tests/             test_drift_and_flows.py, test_flow_logging.py
+├── .streamlit/        config.toml
 ├── requirements.txt
 └── README.md
 ```
@@ -816,10 +814,34 @@ python -m src.live.nids
 python -m src.drift.detector
 ```
 
-## 9. Start Dashboard
+## 9. Run the MLOps Pipeline
 
 ```bash
-streamlit run dashboard.py
+python -m src.pipeline.run
+```
+
+Drift check, challenger retraining, promotion gate, then `logs/pipeline_log.json`.
+
+## 10. Run the Tests
+
+```bash
+python -m pytest tests -q
+```
+
+## 11. Reproduce the Experiments
+
+```bash
+python experiments/compare_models.py
+python experiments/drift_sensitivity_sim.py
+python experiments/drift_extended_experiments.py
+```
+
+Results are written to `experiments/results/`.
+
+## 12. Start the Dashboard
+
+```bash
+streamlit run src/dashboard/app.py
 ```
 
 ---
@@ -830,11 +852,11 @@ This project is a **student/research prototype**, not a production enterprise ID
 
 Current limitations include:
 
-- PSI is currently the active drift detector; KS testing is not yet part of the implementation.
-- Live feature extraction still needs complete parity with every offline CICIDS2017 feature.
+- Drift decisions need at least 1,100 live flows (1,000 reference + 100 current). With windows this small, PSI has a known small-sample bias (see `experiments/`).
+- 14 of the 77 live features (active/idle timing and bulk features) are zero-filled by the live flow builder; they carry 1.34% of the model's feature importance. Flows with fewer than 5 packets are not scored.
 - Prediction storage currently uses CSV.
 - Network-interface configuration needs better environment-based configuration.
-- Candidate retraining and promotion components are still being integrated/hardened.
+- Retraining and promotion use a fixed offline split; a time-based evaluation split and live-label feedback are not implemented yet.
 - No production model registry is currently used.
 - No complete CI/CD deployment pipeline is included yet.
 - Drift detection alone does not establish actual model-performance degradation.
@@ -850,7 +872,7 @@ Current System
       ↓
 Complete Feature Parity
       ↓
-PSI + KS Drift Detection
+Bias-Corrected PSI + Larger Windows
       ↓
 Ground-Truth Performance Monitoring
       ↓
