@@ -1,4 +1,4 @@
-﻿import json
+import json
 from pathlib import Path
 
 import altair as alt
@@ -114,8 +114,12 @@ with st.sidebar:
 if auto:
     st_autorefresh(interval=5000, key="nids_refresh")
 
-if drift is None:
-    worst = "NO_DATA_YET"
+live_n = (
+    0 if all_preds is None
+    else int((all_preds["source"].astype(str).str.upper() == "LIVE").sum())
+)
+if drift is None or live_n < NEEDED_FLOWS:
+    worst = "COLLECTING_DATA"
 else:
     states = set(drift["drift_status"].astype(str))
     worst = (
@@ -152,10 +156,10 @@ with tab_over:
         attacks = int((preds["prediction"] == 1).sum())
         c1, c2, c3, c4, c5 = st.columns(5)
         c1.metric("Flows scored", f"{total:,}")
-        c2.metric("Attacks flagged", f"{attacks:,}", f"{attacks / total:.1%} of flows", delta_color="off")
+        c2.metric("Attacks flagged", f"{attacks:,}  ({attacks / total:.1%})")
         c3.metric("Mean attack probability", f"{preds['attack_probability'].mean():.1%}")
         c4.metric("Highest probability", f"{preds['attack_probability'].max():.1%}")
-        c5.metric("Drift status", worst.replace("_", " ").title())
+        c5.metric("Drift status", {"SIGNIFICANT_DRIFT": "Alert", "MODERATE_DRIFT": "Warning", "NO_DRIFT": "Stable"}.get(worst, "Collecting"))
 
         st.subheader("Attack probability per flow")
         series = preds[["flow", "attack_probability", "packets"]].reset_index(drop=True)
@@ -215,7 +219,9 @@ with tab_live:
             mix = preds["protocol_name"].value_counts().rename_axis("protocol").reset_index(name="flows")
             donut = alt.Chart(mix).mark_arc(innerRadius=60).encode(
                 theta="flows:Q",
-                color=alt.Color("protocol:N", legend=alt.Legend(title=None)),
+                color=alt.Color("protocol:N", legend=alt.Legend(title=None),
+                scale=alt.Scale(domain=["TCP", "UDP", "ICMP", "Other"],
+                                range=[BLUE, AMBER, GREEN, GREY])),
                 tooltip=["protocol", "flows"],
             )
             st.altair_chart(donut.properties(height=280), width="stretch")
@@ -262,6 +268,9 @@ with tab_drift:
             "and press Ctrl+C to stop; then run:  python -m src.drift.detector"
         )
     else:
+        if live_n < NEEDED_FLOWS:
+            st.warning("The results below come from an earlier drift run on a different log. "
+                       "Collect 1,100 live flows, then re-run the detector for a current result.")
         cols = st.columns(len(drift))
         for col, (_, row) in zip(cols, drift.iterrows()):
             col.metric(str(row["feature"]).replace("_", " ").title(), f"PSI {row['psi']:.3f}", f"KS p = {row['ks_p_value']:.3f}", delta_color="off")
@@ -326,6 +335,7 @@ with tab_pipe:
                           f"{pipe.get('duration_seconds', 0):.1f} s - {pipe.get('timestamp', '')}"),
                     unsafe_allow_html=True)
 
+    st.markdown("<div style='height:14px'></div>", unsafe_allow_html=True)
     st.subheader("Model promotion gate")
     if not promo:
         st.info("No promotion decision yet.")
@@ -363,9 +373,10 @@ with tab_models:
     else:
         long = cmp_df.melt("model", ["precision", "recall", "f1"], "metric", "score")
         chart = alt.Chart(long).mark_bar().encode(
-            x=alt.X("model:N", title=None, axis=alt.Axis(labelAngle=0)),
+            x=alt.X("model:N", title=None, axis=alt.Axis(labelAngle=0, labelLimit=200)),
             y=alt.Y("score:Q", scale=alt.Scale(domain=[0, 1])),
-            color=alt.Color("metric:N", legend=alt.Legend(title=None)),
+            color=alt.Color("metric:N", legend=alt.Legend(title=None),
+                scale=alt.Scale(domain=["precision", "recall", "f1"], range=[BLUE, AMBER, GREEN])),
             xOffset="metric:N",
             tooltip=["model", "metric", "score"],
         )

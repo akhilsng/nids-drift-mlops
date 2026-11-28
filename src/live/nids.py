@@ -92,9 +92,9 @@ def log_prediction(flow, result):
             ])
 
         writer.writerow([
-            datetime.now().strftime(
-                "%Y-%m-%d %H:%M:%S"
-            ),
+            datetime.fromtimestamp(
+                flow.end_time or datetime.now().timestamp()
+            ).strftime("%Y-%m-%d %H:%M:%S"),
             flow.src_ip,
             flow.src_port,
             flow.dst_ip,
@@ -354,7 +354,7 @@ def expire_idle_flows(now):
 
 def flush_all_flows():
 
-    for key in list(flows):
+    for key in sorted(flows, key=lambda k: flows[k].end_time or 0):
 
         finalize_flow(flows.pop(key))
 
