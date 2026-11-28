@@ -15,6 +15,8 @@ from src.live.predictor import NIDSPredictor
 INTERFACE = r"\Device\NPF_{227451D9-9718-4DD5-B69C-9ECA99233158}"
 
 PREDICT_AFTER_PACKETS = 5
+
+SERVER_PORTS = {53, 80, 443, 853, 5228, 8080, 8443}
 PREDICT_EVERY_PACKETS = 5
 
 # One CSV row is written per flow, when the flow ends.
@@ -363,6 +365,15 @@ def flush_all_flows():
 # PACKET PROCESSING
 # ============================================================
 
+def first_packet_is_from_server(src_port, dst_port):
+    """CICIDS forward direction = client. If the first packet we see
+    comes from a well-known service port to a high port, it is the
+    server talking, so the flow must be oriented the other way."""
+    if dst_port < 1024:
+        return False
+    return src_port < 1024 or src_port in SERVER_PORTS
+
+
 def process_packet(packet):
 
     global flows_seen
@@ -417,19 +428,28 @@ def process_packet(packet):
 
         else:
 
-            flow = Flow(
-                src_ip,
-                src_port,
-                dst_ip,
-                dst_port,
-                protocol,
-            )
-
-            flows[forward_key] = flow
+            if first_packet_is_from_server(src_port, dst_port):
+                flow = Flow(
+                    dst_ip,
+                    dst_port,
+                    src_ip,
+                    src_port,
+                    protocol,
+                )
+                flows[backward_key] = flow
+                direction = "backward"
+            else:
+                flow = Flow(
+                    src_ip,
+                    src_port,
+                    dst_ip,
+                    dst_port,
+                    protocol,
+                )
+                flows[forward_key] = flow
+                direction = "forward"
 
             flows_seen += 1
-
-            direction = "forward"
 
         flow.add_packet(
             timestamp=timestamp,
