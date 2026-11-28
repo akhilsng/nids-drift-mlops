@@ -322,8 +322,19 @@ with tab_pipe:
         st.info("No pipeline run yet. Run:  python -m src.pipeline.run")
     else:
         c1, c2, c3, c4 = st.columns(4)
-        c1.markdown(stage("1 - Drift check", "Drift found" if pipe.get("drift_detected") else "No drift",
-                          ", ".join(pipe.get("significant_features") or []) or "all features stable"),
+        _dd = ROOT / "logs" / "drift_detection.csv"
+        moderate = []
+        if _dd.exists():
+            _d = pd.read_csv(_dd)
+            moderate = _d.loc[_d["drift_status"] == "MODERATE_DRIFT", "feature"].tolist()
+        if moderate:
+            drift_label = "Moderate drift"
+            drift_note = ", ".join(moderate) + " - below retrain threshold"
+        else:
+            drift_label = "No drift"
+            drift_note = "all features stable"
+        c1.markdown(stage("1 - Drift check", "Drift found" if pipe.get("drift_detected") else drift_label,
+                          ", ".join(pipe.get("significant_features") or []) or drift_note),
                     unsafe_allow_html=True)
         c2.markdown(stage("2 - Retrain challenger", pipe.get("retraining_status", "-"),
                           "triggered" if pipe.get("retraining_triggered") else "not triggered"),
