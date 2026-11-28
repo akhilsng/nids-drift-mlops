@@ -219,6 +219,12 @@ def detect_drift(df):
     the most recent live prediction window.
     """
 
+    # Compare live traffic only. Controlled-demo rows would contaminate
+    # the reference and current windows (report Section 4.8).
+    if "source" in df.columns:
+        df = df[df["source"].astype(str).str.upper() == "LIVE"]
+        df = df.reset_index(drop=True)
+
     minimum_required = (
         REFERENCE_SIZE + CURRENT_SIZE
     )

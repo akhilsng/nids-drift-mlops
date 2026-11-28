@@ -8,3 +8,5 @@ pyarrow==24.0.0
 scapy==2.7.0
 streamlit==1.61.1
 streamlit-autorefresh==1.0.1
+xgboost
+pytest

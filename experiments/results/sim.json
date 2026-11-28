@@ -1,0 +1,80 @@
+{
+  "shift": [
+    {
+      "shift": 0.0,
+      "psi_mean": 0.10410011155440708,
+      "psi_sd": 0.04772184311057314,
+      "ks_rate": 0.034,
+      "NO_DRIFT": 0.526,
+      "MODERATE_DRIFT": 0.47,
+      "SIGNIFICANT_DRIFT": 0.004
+    },
+    {
+      "shift": 0.1,
+      "psi_mean": 0.11291328211150717,
+      "psi_sd": 0.0537915650185798,
+      "ks_rate": 0.136,
+      "NO_DRIFT": 0.452,
+      "MODERATE_DRIFT": 0.528,
+      "SIGNIFICANT_DRIFT": 0.02
+    },
+    {
+      "shift": 0.25,
+      "psi_mean": 0.1635029910968163,
+      "psi_sd": 0.07115515340465305,
+      "ks_rate": 0.53,
+      "NO_DRIFT": 0.174,
+      "MODERATE_DRIFT": 0.71,
+      "SIGNIFICANT_DRIFT": 0.116
+    },
+    {
+      "shift": 0.5,
+      "psi_mean": 0.3664755524604041,
+      "psi_sd": 0.16073595147527864,
+      "ks_rate": 0.984,
+      "NO_DRIFT": 0.0,
+      "MODERATE_DRIFT": 0.204,
+      "SIGNIFICANT_DRIFT": 0.796
+    },
+    {
+      "shift": 0.75,
+      "psi_mean": 0.7262553657808535,
+      "psi_sd": 0.29584089948937714,
+      "ks_rate": 1.0,
+      "NO_DRIFT": 0.0,
+      "MODERATE_DRIFT": 0.002,
+      "SIGNIFICANT_DRIFT": 0.998
+    },
+    {
+      "shift": 1.0,
+      "psi_mean": 1.253265336858726,
+      "psi_sd": 0.3907042083965821,
+      "ks_rate": 1.0,
+      "NO_DRIFT": 0.0,
+      "MODERATE_DRIFT": 0.0,
+      "SIGNIFICANT_DRIFT": 1.0
+    }
+  ],
+  "window": [
+    {
+      "n": 50,
+      "psi_mean": 0.23117645299260856,
+      "false_alarm": 0.874
+    },
+    {
+      "n": 100,
+      "psi_mean": 0.10562496955390654,
+      "false_alarm": 0.492
+    },
+    {
+      "n": 200,
+      "psi_mean": 0.05489239314425929,
+      "false_alarm": 0.1
+    },
+    {
+      "n": 500,
+      "psi_mean": 0.027822674522289887,
+      "false_alarm": 0.042
+    }
+  ]
+}
