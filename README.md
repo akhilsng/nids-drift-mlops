@@ -76,51 +76,51 @@ The objective is to make the model **observable and maintainable after deploymen
 
 ### Machine Learning
 
-* Random Forest intrusion detection model
-* Binary classification
-* CICIDS2017 training data
-* 77 network-flow features
-* Class-balanced training
-* Train/test evaluation
-* Joblib model serialization
+- Random Forest intrusion detection model
+- Binary classification
+- CICIDS2017 training data
+- 77 network-flow features
+- Class-balanced training
+- Train/test evaluation
+- Joblib model serialization
 
 ### Live Network Monitoring
 
-* Packet capture using Scapy
-* TCP/UDP traffic handling
-* Bidirectional flow reconstruction
-* Flow-level feature extraction
-* Real-time prediction
-* Attack probability calculation
-* Prediction logging
+- Packet capture using Scapy
+- TCP/UDP traffic handling
+- Bidirectional flow reconstruction
+- Flow-level feature extraction
+- Real-time prediction
+- Attack probability calculation
+- Prediction logging
 
 ### Drift Monitoring
 
-* Population Stability Index (PSI)
-* Reference vs current traffic windows
-* Drift severity classification
-* Continuous monitoring
-* Drift result logging
+- Population Stability Index (PSI)
+- Reference vs current traffic windows
+- Drift severity classification
+- Continuous monitoring
+- Drift result logging
 
 ### MLOps
 
-* Drift-triggered pipeline architecture
-* Candidate model retraining
-* Candidate evaluation
-* Promotion gate
-* Production-model protection
-* Pipeline audit logging
+- Drift-triggered pipeline architecture
+- Candidate model retraining
+- Candidate evaluation
+- Promotion gate
+- Production-model protection
+- Pipeline audit logging
 
 ### Dashboard
 
-* Prediction statistics
-* Attack rate
-* Attack probability
-* Recent predictions
-* Drift status
-* Significant drift features
-* Pipeline status
-* Retraining/promotion information
+- Prediction statistics
+- Attack rate
+- Attack probability
+- Recent predictions
+- Drift status
+- Significant drift features
+- Pipeline status
+- Retraining/promotion information
 
 ---
 
@@ -225,14 +225,14 @@ The original dataset contains multiple traffic and attack categories. For this p
 
 Attack categories represented in the source dataset include:
 
-* DoS
-* DDoS
-* PortScan
-* Brute Force
-* Web Attacks
-* Infiltration
-* Botnet
-* Heartbleed
+- DoS
+- DDoS
+- PortScan
+- Brute Force
+- Web Attacks
+- Infiltration
+- Botnet
+- Heartbleed
 
 The raw dataset is not included in the repository because of its size.
 
@@ -312,12 +312,12 @@ Network-flow data is structured tabular data containing many statistical and tra
 
 Random Forest is useful for this project because it:
 
-* handles nonlinear relationships
-* works well with tabular features
-* does not require feature scaling
-* can handle many input features
-* supports class weighting
-* provides a strong baseline for experimentation
+- handles nonlinear relationships
+- works well with tabular features
+- does not require feature scaling
+- can handle many input features
+- supports class weighting
+- provides a strong baseline for experimentation
 
 The dataset is split using an **80/20 stratified train-test split**.
 
@@ -353,16 +353,16 @@ Model Prediction
 
 The system extracts information such as:
 
-* source IP
-* destination IP
-* source port
-* destination port
-* protocol
-* packet length
-* TCP flags
-* TCP window size
-* header information
-* timestamps
+- source IP
+- destination IP
+- source port
+- destination port
+- protocol
+- packet length
+- TCP flags
+- TCP window size
+- header information
+- timestamps
 
 ---
 
@@ -408,16 +408,16 @@ The live flow builder attempts to reproduce the feature representation used by t
 
 The feature set includes categories such as:
 
-* Flow duration
-* Forward/backward packet counts
-* Forward/backward byte counts
-* Packet length statistics
-* Packet inter-arrival times
-* Packet rates
-* Header lengths
-* TCP flags
-* TCP window sizes
-* Forward/backward traffic statistics
+- Flow duration
+- Forward/backward packet counts
+- Forward/backward byte counts
+- Packet length statistics
+- Packet inter-arrival times
+- Packet rates
+- Header lengths
+- TCP flags
+- TCP window sizes
+- Forward/backward traffic statistics
 
 The model expects **77 numerical features**.
 
@@ -600,12 +600,12 @@ This protects the currently deployed model from an unsuccessful automatic retrai
 
 The pipeline records information such as:
 
-* pipeline status
-* drift status
-* significant features
-* retraining status
-* promotion status
-* execution time
+- pipeline status
+- drift status
+- significant features
+- retraining status
+- promotion status
+- execution time
 
 This provides an audit trail for understanding:
 
@@ -627,32 +627,32 @@ The dashboard provides visibility into:
 
 ### Traffic
 
-* Total predictions
-* Benign predictions
-* Attack predictions
-* Attack rate
-* Traffic source
+- Total predictions
+- Benign predictions
+- Attack predictions
+- Attack rate
+- Traffic source
 
 ### Model behaviour
 
-* Average attack probability
-* Maximum attack probability
-* Recent predictions
-* Probability changes
+- Average attack probability
+- Maximum attack probability
+- Recent predictions
+- Probability changes
 
 ### Drift
 
-* Drift status
-* Drifted features
-* PSI values
-* Recent distribution changes
+- Drift status
+- Drifted features
+- PSI values
+- Recent distribution changes
 
 ### MLOps
 
-* Pipeline status
-* Retraining status
-* Promotion status
-* Audit information
+- Pipeline status
+- Retraining status
+- Promotion status
+- Audit information
 
 Start the dashboard using:
 
@@ -756,7 +756,7 @@ nids-drift-mlops/
 ## 1. Clone Repository
 
 ```bash
-git clone https://github.com/Akhil6161/nids-drift-mlops.git
+git clone https://github.com/akhilsng/nids-drift-mlops.git
 cd nids-drift-mlops
 ```
 
@@ -830,14 +830,14 @@ This project is a **student/research prototype**, not a production enterprise ID
 
 Current limitations include:
 
-* PSI is currently the active drift detector; KS testing is not yet part of the implementation.
-* Live feature extraction still needs complete parity with every offline CICIDS2017 feature.
-* Prediction storage currently uses CSV.
-* Network-interface configuration needs better environment-based configuration.
-* Candidate retraining and promotion components are still being integrated/hardened.
-* No production model registry is currently used.
-* No complete CI/CD deployment pipeline is included yet.
-* Drift detection alone does not establish actual model-performance degradation.
+- PSI is currently the active drift detector; KS testing is not yet part of the implementation.
+- Live feature extraction still needs complete parity with every offline CICIDS2017 feature.
+- Prediction storage currently uses CSV.
+- Network-interface configuration needs better environment-based configuration.
+- Candidate retraining and promotion components are still being integrated/hardened.
+- No production model registry is currently used.
+- No complete CI/CD deployment pipeline is included yet.
+- Drift detection alone does not establish actual model-performance degradation.
 
 These are planned areas for further development.
 
@@ -869,14 +869,14 @@ Automated Rollback
 
 Other possible improvements include:
 
-* Kafka-based traffic/event streaming
-* PostgreSQL or ClickHouse for prediction storage
-* Prometheus/Grafana monitoring
-* Model versioning
-* Model rollback
-* Automated testing
-* Alerting
-* Kubernetes deployment
+- Kafka-based traffic/event streaming
+- PostgreSQL or ClickHouse for prediction storage
+- Prometheus/Grafana monitoring
+- Model versioning
+- Model rollback
+- Automated testing
+- Alerting
+- Kubernetes deployment
 
 ---
 
@@ -886,42 +886,42 @@ This project brings together several areas of computer science and engineering:
 
 ### Machine Learning
 
-* Classification
-* Random Forest
-* Feature engineering
-* Class imbalance
-* Model evaluation
+- Classification
+- Random Forest
+- Feature engineering
+- Class imbalance
+- Model evaluation
 
 ### Cybersecurity
 
-* Network traffic analysis
-* Packet capture
-* Flow reconstruction
-* Intrusion detection
+- Network traffic analysis
+- Packet capture
+- Flow reconstruction
+- Intrusion detection
 
 ### Statistics
 
-* Distribution comparison
-* Population Stability Index
-* Drift thresholds
+- Distribution comparison
+- Population Stability Index
+- Drift thresholds
 
 ### MLOps
 
-* Prediction monitoring
-* Drift detection
-* Candidate retraining
-* Model evaluation
-* Promotion gates
-* Pipeline auditing
+- Prediction monitoring
+- Drift detection
+- Candidate retraining
+- Model evaluation
+- Promotion gates
+- Pipeline auditing
 
 ### Software Engineering
 
-* Modular architecture
-* Python packages
-* CLI workflows
-* Logging
-* Dashboard development
-* Git/GitHub
+- Modular architecture
+- Python packages
+- CLI workflows
+- Logging
+- Dashboard development
+- Git/GitHub
 
 ---
 
@@ -929,7 +929,7 @@ This project brings together several areas of computer science and engineering:
 
 Developed as a team minor project by:
 
-**Akhil6161 · realadityagupta**
+**akhilsng · realadityagupta**
 
 ---
 
@@ -939,4 +939,4 @@ Developed as a team minor project by:
 
 ### Repository
 
-[GitHub — NIDS Drift MLOps](https://github.com/Akhil6161/nids-drift-mlops)
+[GitHub — NIDS Drift MLOps](https://github.com/akhilsng/nids-drift-mlops)
