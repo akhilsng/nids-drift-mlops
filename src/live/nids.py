@@ -17,6 +17,12 @@ INTERFACE = r"\Device\NPF_{227451D9-9718-4DD5-B69C-9ECA99233158}"
 PREDICT_AFTER_PACKETS = 5
 PREDICT_EVERY_PACKETS = 5
 
+# One CSV row is written per flow, when the flow ends.
+# A flow ends after this many seconds without packets,
+# or when the capture stops.
+FLOW_IDLE_TIMEOUT = 60
+EXPIRY_CHECK_EVERY_PACKETS = 200
+
 LOG_FILE = "logs/nids_predictions.csv"
 
 # IMPORTANT:
@@ -37,6 +43,10 @@ total_predictions = 0
 benign_predictions = 0
 attack_predictions = 0
 highest_attack_probability = 0.0
+
+flows_seen = 0
+flows_logged = 0
+packets_seen = 0
 
 
 # ============================================================
@@ -237,11 +247,6 @@ def predict_flow(flow):
 
     result = predictor.predict(features)
 
-    log_prediction(
-        flow,
-        result,
-    )
-
     total_predictions += 1
 
     if result["label"] == "BENIGN":
@@ -316,10 +321,52 @@ def predict_flow(flow):
 
 
 # ============================================================
+# FLOW FINALISATION (one CSV row per flow)
+# ============================================================
+
+def finalize_flow(flow):
+
+    global flows_logged
+
+    if flow.total_packets < PREDICT_AFTER_PACKETS:
+        return
+
+    result = predictor.predict(flow.to_features())
+
+    log_prediction(flow, result)
+
+    flows_logged += 1
+
+
+def expire_idle_flows(now):
+
+    expired = [
+        key
+        for key, flow in flows.items()
+        if flow.end_time is not None
+        and now - flow.end_time > FLOW_IDLE_TIMEOUT
+    ]
+
+    for key in expired:
+
+        finalize_flow(flows.pop(key))
+
+
+def flush_all_flows():
+
+    for key in list(flows):
+
+        finalize_flow(flows.pop(key))
+
+
+# ============================================================
 # PACKET PROCESSING
 # ============================================================
 
 def process_packet(packet):
+
+    global flows_seen
+    global packets_seen
 
     try:
 
@@ -380,6 +427,8 @@ def process_packet(packet):
 
             flows[forward_key] = flow
 
+            flows_seen += 1
+
             direction = "forward"
 
         flow.add_packet(
@@ -390,6 +439,12 @@ def process_packet(packet):
             header_length=header_length,
             tcp_window=tcp_window,
         )
+
+        packets_seen += 1
+
+        if packets_seen % EXPIRY_CHECK_EVERY_PACKETS == 0:
+
+            expire_idle_flows(timestamp)
 
         packet_count = flow.total_packets
 
@@ -428,7 +483,11 @@ def print_summary():
     print("=" * 60)
 
     print(
-        f"Flows observed        : {len(flows)}"
+        f"Flows observed        : {flows_seen}"
+    )
+
+    print(
+        f"Flows logged to CSV   : {flows_logged}"
     )
 
     print(
@@ -539,6 +598,8 @@ def main():
             "[Capture error]",
             str(e),
         )
+
+    flush_all_flows()
 
     print()
     print("=" * 60)

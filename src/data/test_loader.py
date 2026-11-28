@@ -1,4 +1,4 @@
-from loader import load_dataset
+﻿from src.data.loader import load_dataset
 
 
 if __name__ == "__main__":

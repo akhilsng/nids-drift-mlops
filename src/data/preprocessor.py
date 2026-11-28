@@ -1,8 +1,8 @@
-from pathlib import Path
+﻿from pathlib import Path
 
 import pandas as pd
 
-from loader import load_dataset
+from src.data.loader import load_dataset
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
