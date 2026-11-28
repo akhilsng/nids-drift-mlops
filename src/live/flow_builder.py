@@ -1,5 +1,19 @@
 import math
 
+# CICIDS2017 stores every time-based feature in microseconds, while live
+# packets are timestamped in seconds. These features are converted before
+# scoring so live values match the training distribution (report Section 4.8).
+MICROSECONDS_PER_SECOND = 1_000_000
+
+TIME_FEATURES = (
+    "Flow_Duration",
+    "Flow_IAT_Mean", "Flow_IAT_Std", "Flow_IAT_Max", "Flow_IAT_Min",
+    "Fwd_IAT_Total", "Fwd_IAT_Mean", "Fwd_IAT_Std", "Fwd_IAT_Max", "Fwd_IAT_Min",
+    "Bwd_IAT_Total", "Bwd_IAT_Mean", "Bwd_IAT_Std", "Bwd_IAT_Max", "Bwd_IAT_Min",
+    "Active_Mean", "Active_Std", "Active_Max", "Active_Min",
+    "Idle_Mean", "Idle_Std", "Idle_Max", "Idle_Min",
+)
+
 
 class Flow:
     def __init__(
@@ -750,6 +764,9 @@ class Flow:
             "Idle_Min":
                 idle_min,
         }
+
+        for name in TIME_FEATURES:
+            features[name] = features[name] * MICROSECONDS_PER_SECOND
 
         return features
 

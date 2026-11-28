@@ -136,11 +136,6 @@ def test_live_feature_names_match_the_trained_model():
     assert set(live) == set(trained)
 
 
-@pytest.mark.xfail(
-    reason="Known gap (report Section 4.8): live time features are in "
-           "seconds, the CICIDS2017 training data is in microseconds.",
-    strict=True,
-)
 def test_flow_duration_is_in_microseconds_like_the_training_data():
     # 10 packets, 0.2 s apart -> 1.8 s -> 1.8 million microseconds.
     assert make_flow().to_features()["Flow_Duration"] == pytest.approx(1.8e6)
